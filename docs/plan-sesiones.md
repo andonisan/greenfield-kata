@@ -6,7 +6,7 @@ El objetivo es aprender a montar un greenfield con IA en el que confiemos: regla
 
 | # | Fecha | Tema | Backlog |
 |---|-------|------|---------|
-| 1 | Mar 15 dic | Producto y decisiones: repaso de bootstraps de referencia ([bootstrap-2027](https://github.com/andonisan/bootstrap-2027) y otro de cliente), objetivo acotado, glosario, DoR/DoD, ciclo de vida de issues, Foundation vs Producto, monorepo vs multirepo, ADRs vs OpenSpec | Fase 0 |
+| 1 | Mar 15 dic | Producto y decisiones: repaso de bootstraps de referencia, objetivo acotado, glosario, DoR/DoD, ciclo de vida de issues, Foundation vs Producto, monorepo vs multirepo, ADRs vs OpenSpec | Fase 0 |
 | 2 | Vie 18 dic | Bootstrap Rust y linter extremo: warnings como errores, sin comentarios, complejidad | Fase 1 |
 | 3 | Mar 22 dic | Hooks, CI y guardarraíles: main protegida, no borrar tests, zonas protegidas, AGENTS.md corto | Fase 1 |
 | — | 25 dic – 6 ene | Pausa de Navidad | |
