@@ -9,3 +9,7 @@ Kata para practicar cómo arrancar un proyecto greenfield con IA en el que podam
 - [Tablero del proyecto](https://github.com/users/andonisan/projects/2)
 - [Backlog](https://github.com/andonisan/greenfield-kata/issues), ordenado por [fases](https://github.com/andonisan/greenfield-kata/milestones)
 - [Plan de sesiones](docs/plan-sesiones.md)
+
+## Referencias
+
+- [bootstrap-2027](https://github.com/andonisan/bootstrap-2027): repo de partida con harness completo (arranque y CI con un comando, salud con suelos que solo suben, especificaciones Gherkin, SBOM).
