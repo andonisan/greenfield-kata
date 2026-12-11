@@ -6,7 +6,7 @@ El objetivo es aprender a montar un greenfield con IA en el que confiemos: regla
 
 | # | Fecha | Tema | Backlog |
 |---|-------|------|---------|
-| 1 | Mar 15 dic | Producto y decisiones: objetivo acotado, glosario, DoR/DoD, monorepo vs multirepo, ADRs vs OpenSpec | Fase 0 |
+| 1 | Mar 15 dic | Producto y decisiones: repaso de un bootstrap real como referencia, objetivo acotado, glosario, DoR/DoD, ciclo de vida de issues, Foundation vs Producto, monorepo vs multirepo, ADRs vs OpenSpec | Fase 0 |
 | 2 | Vie 18 dic | Bootstrap Rust y linter extremo: warnings como errores, sin comentarios, complejidad | Fase 1 |
 | 3 | Mar 22 dic | Hooks, CI y guardarraíles: main protegida, no borrar tests, zonas protegidas, AGENTS.md corto | Fase 1 |
 | — | 25 dic – 6 ene | Pausa de Navidad | |
@@ -17,7 +17,7 @@ El objetivo es aprender a montar un greenfield con IA en el que confiemos: regla
 | 8 | Vie 22 ene | BDD y E2E: user journeys en Gherkin, métrica CRAP | Fase 3 |
 | 9 | Mar 26 ene | Login: decisión de IdP e integración | Fase 4 |
 | 10 | Vie 29 ene | Deploy end-to-end: IaC, CD y smoke tests | Fase 5 |
-| 11 | Mar 2 feb | Flujo agéntico: comandos y skills, riesgo de PR, retrolog | Fase 6 |
+| 11 | Mar 2 feb | Flujo agéntico: comandos y skills, riesgo de PR, retrolog, telemetría humano vs agente, worktrees | Fase 6 |
 | 12 | Vie 5 feb | Sandbox para agentes y retro final de la mentoría | Fase 6 |
 
 ## Antes de la sesión 1
