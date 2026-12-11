@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kata greenfield: de dónde venimos y plan de sesiones</title>
+<meta name="claude:search" content="Mentoría desarrollo agéntico, kata greenfield: cómo trabaja hoy cada cliente del equipo, atascos comunes, y plan de 12 sesiones de diciembre a febrero">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--ink:#14110f;--muted:#5c5650;--rule:#e4e0da;--soft:#f6f4f1;--accent:#1d2bd8;--accent-soft:#eceefd}
+[data-theme="dark"]{--bg:#0d0e18;--ink:#ecebf2;--muted:#a3a1b3;--rule:#2a2c3d;--soft:#161827;--accent:#8c96ff;--accent-soft:#1c1f3a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d0e18;--ink:#ecebf2;--muted:#a3a1b3;--rule:#2a2c3d;--soft:#161827;--accent:#8c96ff;--accent-soft:#1c1f3a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:40px 20px 80px}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:500;line-height:1.2}
+h1{font-size:2.3rem;margin:.2em 0 .3em}
+h2{font-size:1.7rem;margin:2.4em 0 .4em;padding-top:.6em;border-top:1px solid var(--rule)}
+h3{font-size:1.2rem;margin:1.6em 0 .4em}
+.kicker{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.lede{font-size:1.1rem;color:var(--muted);max-width:68ch}
+a{color:var(--accent)}
+nav{display:flex;gap:18px;flex-wrap:wrap;margin:18px 0;font-size:.95rem}
+nav a{text-decoration:none;border-bottom:1px solid currentColor}
+.tbl{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--rule)}
+thead th{font-weight:600;border-bottom:2px solid var(--ink)}
+tbody th{font-weight:600;color:var(--muted);white-space:nowrap}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+@media (max-width:700px){.cols{grid-template-columns:1fr}h1{font-size:1.8rem}}
+ul{padding-left:1.2em}li{margin:.3em 0}
+.map td:first-child{font-weight:500}
+.pause td{color:var(--muted);font-style:italic;background:var(--soft)}
+.tag{display:inline-block;font-size:.78rem;padding:1px 8px;border-radius:10px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.note{background:var(--soft);border-left:3px solid var(--accent);padding:12px 16px;margin:18px 0;font-size:.95rem}
+.toggle{float:right;background:none;border:1px solid var(--rule);color:var(--ink);border-radius:6px;padding:4px 10px;font:inherit;font-size:.85rem;cursor:pointer}
+footer{margin-top:48px;font-size:.85rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<button class="toggle" id="t" aria-label="Cambiar tema">Tema</button>
+<div class="kicker">Grupo 1 · Desarrollo agéntico</div>
+<h1>Kata greenfield: de dónde venimos y adónde vamos</h1>
+<p class="lede">Antes de montar el greenfield, una foto de cómo trabaja hoy cada uno en su cliente y qué atascos compartimos. Después, el plan de sesiones de diciembre a febrero.</p>
+<nav><a href="#venimos">De dónde venimos</a><a href="#atascos">Atascos y kata</a><a href="#sesiones">Plan de sesiones</a><a href="https://github.com/users/andonisan/projects/2">Tablero</a><a href="https://github.com/andonisan/greenfield-kata">Repo</a></nav>
+
+<h2 id="venimos">De dónde venimos</h2>
+<p>Resumen de las fichas «Cómo trabaja hoy mi cliente» que compartimos en el chat, sin nombres de clientes. Falta la de Oscar, que está de vacaciones.</p>
+<div class="tbl"><table>
+<thead><tr><th></th><th>Alejandro · banca</th><th>Cédric · aseguradora de salud</th><th>Josu · farmacéutica</th><th>Pere · grupo hospitalario</th></tr></thead>
+<tbody>
+<tr><th>Stack</th><td>.NET 10, low-code, analítica</td><td>.NET, Vue, Terraform, AKS</td><td>Python, LangGraph, plataforma de datos</td><td>.NET + React, decenas de microservicios</td></tr>
+<tr><th>Tracker / CI</th><td>Azure DevOps</td><td>Azure DevOps</td><td>Jira + Azure DevOps</td><td>Azure DevOps</td></tr>
+<tr><th>IA</th><td>No permitida</td><td>No (oficialmente)</td><td>Sí: swarm de agentes + OpenSpec</td><td>Sí, corporativa: harness propio con Claude</td></tr>
+<tr><th>DoR / DoD</th><td>Solo AC por PBI; checklist de PR</td><td>No existen</td><td>Informales</td><td>No formales</td></tr>
+<tr><th>Producción</th><td>CD automático; aprobaciones poco claras</td><td>Comité los viernes + ticket; PRE lunes, PRO jueves</td><td>Automático tras PR, gate en PRO</td><td>La despliega otro equipo</td></tr>
+<tr><th>Atasco</th><td>Accesos y VDI; conocimiento disperso; PRs de más de una semana</td><td>Mantener 10 proyectos al día; validar PRs; preparar backlog</td><td>PRs; despliegues en la plataforma de datos; arquitectura sobrecargada</td><td>Tests lentos sin BD local limpia; legacy que no para; merges entre microservicios</td></tr>
+</tbody></table></div>
+
+<div class="cols">
+<div><h3>Lo que compartimos</h3><ul>
+<li>La revisión de PRs es el atasco en los cuatro.</li>
+<li>Nadie tiene DoR ni DoD formales: las historias llegan vagas o sin criterios.</li>
+<li>Azure DevOps en todos.</li>
+<li>Producción pasa por una puerta humana o de otro equipo en tres de cuatro.</li>
+</ul></div>
+<div><h3>Lo que nos diferencia</h3><ul>
+<li>IA prohibida en dos clientes (banca y aseguradora) y pieza central en los otros dos.</li>
+<li>Josu trabaja con varios agentes con roles (orquestar, planificar, implementar, revisar). Pere, con un harness de comandos y revisores de reglas.</li>
+<li>Cadencias de 2 a 6 semanas: despliegue por historia frente a semanal con comité.</li>
+</ul></div>
+</div>
+
+<h2 id="atascos">De cada atasco a la kata</h2>
+<p>Cada atasco común tiene un sitio en el backlog, para practicar la solución en el greenfield y llevárnosla al cliente.</p>
+<div class="tbl"><table class="map">
+<thead><tr><th>Atasco de hoy</th><th>Qué probamos en la kata</th><th>Issue</th></tr></thead>
+<tbody>
+<tr><td>PRs que tardan días en revisarse</td><td>Clasificar el riesgo de cada PR para revisar a fondo solo lo que lo merece</td><td><a href="https://github.com/andonisan/greenfield-kata/issues/36">#36</a></td></tr>
+<tr><td>Historias vagas, sin criterios</td><td>Definition of Ready y Definition of Done escritas y comprobables</td><td><a href="https://github.com/andonisan/greenfield-kata/issues/5">#5</a></td></tr>
+<tr><td>Tests lentos, sin entorno local limpio</td><td>Arrancar y verificar todo con un comando, igual en local y en CI</td><td><a href="https://github.com/andonisan/greenfield-kata/issues/43">#43</a></td></tr>
+<tr><td>Diez proyectos que mantener al día</td><td>Dependencias fijadas, actualizaciones por bot y escaneo de secretos</td><td><a href="https://github.com/andonisan/greenfield-kata/issues/45">#45</a></td></tr>
+<tr><td>Clientes donde la IA no está permitida</td><td>Qué parte del harness (linters, hooks, CI) sirve igual sin IA</td><td><span class="tag">propuesta</span></td></tr>
+</tbody></table></div>
+
+<h2 id="sesiones">Plan de sesiones</h2>
+<p>Dos sesiones por semana de una hora: el <strong>martes</strong> arrancamos el tema y dejamos a la IA trabajando, y el <strong>viernes</strong> revisamos lo que ha hecho y cerramos. Quien falte se pone al día con la transcripción y el resumen.</p>
+<div class="note">El producto es la excusa: un dashboard de compatibilidad de versiones entre microservicios, encargado por un cliente ficticio (<a href="https://github.com/andonisan/greenfield-kata/blob/main/docs/producto/peticion-cliente.md">petición del cliente</a>). Lo que queremos aprender es a montar un greenfield con IA en el que confiemos: reglas deterministas, harness, CI y flujo.</div>
+<div class="tbl"><table>
+<thead><tr><th>#</th><th>Fecha</th><th>Tema</th><th>Fase</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Mar 15 dic</td><td>Producto y decisiones: de dónde venimos, objetivo acotado, glosario, DoR/DoD, ciclo de vida de issues, monorepo o multirepo, ADRs u OpenSpec</td><td><span class="tag">Fase 0</span></td></tr>
+<tr><td>2</td><td>Vie 18 dic</td><td>Bootstrap en Rust y linter extremo: warnings como errores, complejidad</td><td><span class="tag">Fase 1</span></td></tr>
+<tr><td>3</td><td>Mar 22 dic</td><td>Hooks, CI y guardarraíles: main protegida, no borrar tests, zonas protegidas, AGENTS.md corto</td><td><span class="tag">Fase 1</span></td></tr>
+<tr class="pause"><td>—</td><td>25 dic – 6 ene</td><td>Pausa de Navidad</td><td></td></tr>
+<tr><td>4</td><td>Vie 8 ene</td><td>Arquitectura vertical slice y framework web: ADRs y API con health</td><td><span class="tag">Fase 2</span></td></tr>
+<tr><td>5</td><td>Mar 12 ene</td><td>Microservicios demo con contratos y datos fijos</td><td><span class="tag">Fase 2</span></td></tr>
+<tr><td>6</td><td>Vie 15 ene</td><td>Frontend: elección de framework, DESIGN.md y harness del front</td><td><span class="tag">Fase 3</span></td></tr>
+<tr><td>7</td><td>Mar 19 ene</td><td>Dashboard de versiones e incompatibilidades</td><td><span class="tag">Fase 3</span></td></tr>
+<tr><td>8</td><td>Vie 22 ene</td><td>BDD y E2E: user journeys en Gherkin, métrica CRAP</td><td><span class="tag">Fase 3</span></td></tr>
+<tr><td>9</td><td>Mar 26 ene</td><td>Login: elección de proveedor de identidad e integración</td><td><span class="tag">Fase 4</span></td></tr>
+<tr><td>10</td><td>Vie 29 ene</td><td>Deploy end-to-end: IaC, CD y smoke tests</td><td><span class="tag">Fase 5</span></td></tr>
+<tr><td>11</td><td>Mar 2 feb</td><td>Flujo agéntico: comandos y skills, riesgo de PR, retrolog, telemetría, worktrees</td><td><span class="tag">Fase 6</span></td></tr>
+<tr><td>12</td><td>Vie 5 feb</td><td>Sandbox para agentes y retro final de la mentoría</td><td><span class="tag">Fase 6</span></td></tr>
+</tbody></table></div>
+
+<div class="cols">
+<div><h3>Antes de la sesión 1</h3><ul>
+<li>Revisar el <a href="https://github.com/users/andonisan/projects/2">tablero</a> y comentar en las issues lo que falte o sobre.</li>
+<li>Leer la <a href="https://github.com/andonisan/greenfield-kata/blob/main/docs/producto/peticion-cliente.md">petición del cliente</a> y apuntar dudas sobre las reglas de negocio.</li>
+<li>Oscar: pasar su usuario de GitHub y su ficha de flujo.</li>
+</ul></div>
+<div><h3>Decisiones abiertas</h3><ul>
+<li>Monorepo o varios repos</li>
+<li>ADRs, OpenSpec o ambos</li>
+<li>Framework web de Rust</li>
+<li>Framework de frontend (no Angular)</li>
+<li>Proveedor de identidad</li>
+<li>Destino del deploy</li>
+</ul></div>
+</div>
+<footer>Fuente: fichas del equipo en el chat de Teams y <a href="https://github.com/andonisan/greenfield-kata/blob/main/docs/plan-sesiones.md">docs/plan-sesiones.md</a>. Actualizado el 11 de diciembre de 2026.</footer>
+</main>
+<script>
+document.getElementById('t').onclick=()=>{const r=document.documentElement;const dark=r.dataset.theme==='dark'||(r.dataset.theme!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches);r.dataset.theme=dark?'light':'dark'};
+</script>
+</body>
+</html>
