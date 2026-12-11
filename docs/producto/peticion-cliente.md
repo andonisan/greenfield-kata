@@ -4,7 +4,7 @@
 
 **De:** Equipo de Plataforma, Nubaria Logística
 **Asunto:** Solicitud de propuesta para un panel de compatibilidad de releases
-**Versión:** 0.1 (borrador para discusión)
+**Versión:** 0.2 (borrador para discusión)
 
 ---
 
@@ -30,41 +30,54 @@ Queremos empezar pequeño. Para la primera entrega nos vale con que el panel fun
 
 ## 4. Reglas de negocio
 
-Son las reglas que el panel tiene que respetar. Las hemos numerado para poder referirnos a ellas.
+Son las reglas que el panel tiene que respetar. Las hemos numerado para poder referirnos a ellas. Los números no se reutilizan ni se reordenan: las reglas añadidas en esta versión (BR-018 a BR-021) están en el apartado que les toca, aunque su número sea más alto.
 
 ### Servicios y versiones
 
 - **BR-001.** Cada servicio tiene un identificador único y un equipo responsable.
-- **BR-002.** Las versiones siguen Semantic Versioning (`MAJOR.MINOR.PATCH`). Una versión con otro formato se rechaza y se muestra como error de datos.
+- **BR-002.** Las versiones siguen Semantic Versioning (`MAJOR.MINOR.PATCH`). Una versión con otro formato no se usa para ningún cálculo: el panel la muestra tal como viene, marcada como **error de datos**, en el lugar del estado. Todo lo que dependa de ese dato se trata como información que falta (BR-010).
 - **BR-003.** En cada entorno hay, como mucho, una versión desplegada de cada servicio.
-- **BR-004.** Los entornos tienen un orden: desarrollo → preproducción → producción. Una versión no puede estar en un entorno sin haber estado antes en el anterior. Si los datos dicen lo contrario, el panel lo marca como anomalía.
+- **BR-004.** Los entornos tienen un orden: desarrollo → preproducción → producción. Una versión solo llega a un entorno después de pasar por el anterior. Como por ahora no guardamos histórico, se comprueba con la foto actual: la versión de un servicio en un entorno no puede ser posterior a la que tiene en el entorno anterior, y un servicio no puede estar en un entorno si falta en el anterior. Si los datos dicen lo contrario, el panel lo marca como **anomalía**.
 
 ### Contratos y dependencias
 
-- **BR-005.** Cada versión de un servicio declara los contratos que **ofrece** (con su versión) y los que **consume** (con la versión que necesita).
+- **BR-005.** Los datos incluyen un catálogo con todas las versiones conocidas de cada servicio, estén desplegadas o no. Cada versión del catálogo declara los contratos que **ofrece** (con su versión) y los que **consume** (con la versión que necesita).
+- **BR-018.** Se depende de un contrato, no de un servicio concreto. En un entorno, el proveedor de un contrato es el servicio desplegado allí que lo ofrece. Si ninguno lo ofrece, falta información (BR-010). Si lo ofrecen dos a la vez, es un error de datos y también cuenta como información que falta.
 - **BR-006.** Un consumidor es compatible con un proveedor si la versión del contrato ofrecido tiene el mismo `MAJOR` que la que el consumidor necesita y un `MINOR` igual o mayor.
 - **BR-007.** Un cambio de `MAJOR` en un contrato ofrecido rompe a todos los consumidores que siguen necesitando el `MAJOR` anterior.
 
 ### Evaluar una release
 
-- **BR-008.** Una release candidata es un servicio, una versión y un entorno de destino.
-- **BR-009.** Una release candidata es **segura** solo si se cumplen las dos cosas:
-  - todo lo que consume está disponible y es compatible en el entorno de destino,
-  - ningún servicio ya desplegado en ese entorno deja de ser compatible con ella.
-- **BR-010.** Si falta información para decidir (por ejemplo, un servicio del que se depende no está desplegado en ese entorno), el resultado es **desconocido**, nunca seguro.
-- **BR-011.** Cada incompatibilidad dice qué servicio, qué contrato, qué versión se necesita y qué versión se ofrece.
+- **BR-008.** Una release candidata es un servicio, una versión y un entorno de destino. Solo se pueden evaluar versiones que estén en el catálogo (BR-005).
+- **BR-009.** El resultado de evaluar una release candidata es uno de tres: **segura**, **insegura** o **desconocida**.
+  - Es **insegura** si hay al menos una incompatibilidad:
+    - algo que consume se ofrece en el entorno de destino con una versión que no es compatible (BR-006),
+    - un servicio ya desplegado en ese entorno consume un contrato que la candidata pasaría a ofrecer con una versión que no es compatible, o que la versión a la que sustituye ofrecía y la candidata deja de ofrecer,
+    - la candidata se saltaría un entorno (BR-004): su versión es posterior a la que el servicio tiene en el entorno anterior, o el servicio no está en él.
+  - Es **desconocida** si no hay ninguna incompatibilidad pero falta información para decidir (BR-010).
+  - Es **segura** solo si no hay incompatibilidades y no falta información.
+- **BR-010.** Falta información cuando ningún servicio desplegado en el entorno de destino ofrece un contrato que se consume, o cuando el dato que haría falta es un error de datos (BR-002, BR-018). Si falta información, el resultado nunca es seguro. Una incompatibilidad pesa más que un dato que falta: si se dan las dos cosas, el resultado es inseguro.
+- **BR-011.** Cada incompatibilidad dice qué servicio, qué contrato, qué versión se necesita y qué versión se ofrece (o que ya no se ofrece). Si el motivo es un salto de entorno, lo dice así.
 - **BR-012.** Con los mismos datos, el panel da siempre el mismo resultado.
 
 ### Lo que se ve en el panel
 
-- **BR-013.** La vista principal es una matriz de servicios por entornos, con la versión desplegada y un estado: compatible, incompatible o desconocido.
-- **BR-014.** Si un servicio tiene versiones distintas en entornos contiguos, el panel lo señala como diferencia pendiente de promocionar.
-- **BR-015.** Se pueden comparar dos entornos y ver solo los servicios que difieren.
+- **BR-013.** La vista principal es una matriz de servicios por entornos. Cada celda muestra la versión desplegada y un estado: **compatible**, **incompatible** o **desconocido**. Si el servicio no está desplegado en ese entorno, la celda queda vacía.
+- **BR-019.** El estado de una celda se calcula mirando solo lo que ese servicio consume en ese entorno:
+  - **incompatible** si algún contrato que consume se ofrece allí con una versión que no es compatible,
+  - **desconocido** si no hay incompatibilidades pero falta información (BR-010),
+  - **compatible** en el resto de casos, incluido el servicio que no consume nada.
+
+  Las anomalías (BR-004) se señalan aparte y no cambian el estado.
+- **BR-014.** Si un servicio tiene en un entorno una versión posterior a la del entorno siguiente, o está en uno y todavía no en el siguiente, el panel lo señala como diferencia pendiente de promocionar. El caso contrario no es una diferencia pendiente, sino una anomalía (BR-004).
+- **BR-015.** Se pueden comparar dos entornos y ver solo los servicios que difieren. Un servicio que está en uno y no en el otro también difiere.
+- **BR-020.** Desde el panel se puede elegir un servicio, una versión de su catálogo y un entorno de destino, y ver el resultado de la evaluación (BR-009) con el detalle de cada incompatibilidad (BR-011) o de la información que falta.
+- **BR-021.** Para cada servicio desplegado se puede ver de qué contratos depende y quién depende de los suyos en ese entorno, con la versión que se necesita y la que se ofrece.
 
 ### Acceso
 
 - **BR-016.** Solo personas autenticadas pueden ver el panel.
-- **BR-017.** En la primera entrega los datos son de solo lectura: nadie los modifica desde el panel.
+- **BR-017.** En la primera entrega los datos son de solo lectura: nadie los modifica desde el panel. Evaluar una release no cambia los datos.
 
 ## 5. Requisitos no funcionales
 
@@ -84,22 +97,58 @@ Son las reglas que el panel tiene que respetar. Las hemos numerado para poder re
 
 ## 7. Datos de ejemplo
 
-Para la primera entrega, un conjunto de datos fijo con una plataforma reducida de previsión de entregas:
+Para la primera entrega, un conjunto de datos fijo con una plataforma reducida de previsión de entregas. Son cinco servicios; `eta-api` es nuevo y todavía solo está en desarrollo.
 
-| Servicio | Ofrece | Consume |
+### Catálogo de versiones
+
+| Servicio | Versión | Ofrece | Consume |
+| --- | --- | --- | --- |
+| `gateway` | `3.0.0` | `public-api 1.0.0` | `forecast 1.4.0`, `geo 1.2.0` |
+| `gateway` | `3.1.0` | `public-api 1.1.0` | `forecast 1.5.0`, `geo 1.2.0` |
+| `gateway` | `3.2.0` | `public-api 1.2.0` | `forecast 1.5.0`, `geo 1.2.0`, `eta 1.0.0` |
+| `forecast-api` | `2.3.0` | `forecast 1.4.0` | `geo 1.2.0`, `units 1.0.0` |
+| `forecast-api` | `2.4.0` | `forecast 1.5.0` | `geo 1.3.0`, `units 1.0.0` |
+| `forecast-api` | `2.5.0` | `forecast 1.6.0` | `geo 1.3.0`, `units 1.1.0` |
+| `geo-api` | `1.4.0` | `geo 1.2.0` | — |
+| `geo-api` | `1.5.0` | `geo 1.3.0` | — |
+| `geo-api` | `2.0.0` | `geo 2.0.0` | — |
+| `units-api` | `1.0.0` | `units 1.0.0` | — |
+| `units-api` | `1.1.0` | `units 1.1.0` | — |
+| `eta-api` | `1.0` | `eta 1.0.0` | `forecast 1.5.0` |
+
+La versión `1.0` de `eta-api` está mal formada a propósito.
+
+### Qué hay desplegado
+
+| Servicio | Desarrollo | Preproducción | Producción |
+| --- | --- | --- | --- |
+| `gateway` | `3.2.0` | `3.1.0` | `3.0.0` |
+| `forecast-api` | `2.5.0` | `2.4.0` | `2.3.0` |
+| `geo-api` | `1.5.0` | `1.5.0` | `1.4.0` |
+| `units-api` | `1.0.0` | `1.0.0` | `1.1.0` |
+| `eta-api` | `1.0` | — | — |
+
+### Resultado esperado en la matriz
+
+| Servicio | Desarrollo | Preproducción | Producción |
+| --- | --- | --- | --- |
+| `gateway` | desconocido (el proveedor de `eta` es un error de datos) | compatible | compatible |
+| `forecast-api` | incompatible (necesita `units 1.1.0`, se ofrece `1.0.0`) | compatible | compatible |
+| `geo-api` | compatible | compatible | compatible |
+| `units-api` | compatible | compatible | compatible, con anomalía (`1.1.0` es posterior a la `1.0.0` de preproducción) |
+| `eta-api` | error de datos | vacía | vacía |
+
+### Resultado esperado de las releases candidatas
+
+| Candidata | Resultado | Por qué |
 | --- | --- | --- |
-| `gateway` | `public-api` | `forecast`, `geo` |
-| `forecast-api` | `forecast` | `geo`, `units` |
-| `geo-api` | `geo` | — |
-| `units-api` | `units` | — |
+| `geo-api 1.5.0` a producción | segura | No consume nada y `gateway` y `forecast-api` necesitan `geo 1.2.0`; se ofrecería `1.3.0`. |
+| `geo-api 2.0.0` a desarrollo | insegura | Cambio de `MAJOR`: rompe a `gateway` (necesita `geo 1.2.0`) y a `forecast-api` (necesita `geo 1.3.0`); se ofrecería `2.0.0`. |
+| `forecast-api 2.4.0` a producción | insegura | `MINOR` insuficiente: necesita `geo 1.3.0` y en producción se ofrece `1.2.0`. |
+| `gateway 3.2.0` a preproducción | desconocida | Nadie ofrece `eta` en preproducción. |
+| `gateway 3.2.0` a producción | insegura | Se salta preproducción (allí está la `3.1.0`) y además necesita `forecast 1.5.0` y se ofrece `1.4.0`. También falta `eta`, pero la incompatibilidad pesa más. |
 
-Los datos deben incluir, a propósito, al menos:
-
-- un servicio con versiones distintas en cada entorno,
-- una release candidata segura,
-- una release candidata que rompe a un consumidor por un cambio de `MAJOR`,
-- un caso desconocido porque falta una dependencia en el entorno de destino,
-- una versión mal formada.
+Con esto quedan cubiertos, a propósito: un servicio con versiones distintas en cada entorno, una candidata segura, una rotura por cambio de `MAJOR`, una por `MINOR` insuficiente, un caso desconocido porque falta una dependencia en el destino, un salto de entorno, una anomalía de orden y una versión mal formada.
 
 ## 8. Preguntas que dejamos abiertas
 
@@ -113,7 +162,8 @@ Nos gustaría que vuestra propuesta las responda o las convierta en preguntas pa
 
 ## 9. Cómo daremos por buena la primera entrega
 
-- Con los datos de ejemplo, el panel muestra la matriz y los tres estados de BR-013.
-- Los cinco casos de la sección 7 dan el resultado que dicen las reglas.
+- Con los datos de ejemplo, el panel muestra la matriz con los estados, el error de datos y la anomalía que indica la sección 7.
+- Las cinco releases candidatas de la sección 7 dan el resultado esperado, con su motivo.
+- Se puede ver de quién depende cada servicio y por qué contrato (BR-021).
 - Sin iniciar sesión no se ve nada.
 - Está desplegado en un entorno accesible por URL y el despliegue es automático.
